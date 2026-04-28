@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Integration Assessment | Tech Smart Inc.</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --gold-dim: #7a6330;
+    --black: #0a0a0a;
+    --dark: #111111;
+    --card: #181818;
+    --border: #2a2a2a;
+    --text: #e8e8e8;
+    --muted: #888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(201,168,76,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(201,168,76,0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    padding: 40px 0 0;
+    text-align: center;
+  }
+
+  .logo-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 48px;
+  }
+
+  .logo-line {
+    height: 1px;
+    width: 60px;
+    background: var(--gold-dim);
+  }
+
+  .logo-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: var(--gold);
+  }
+
+  .hero-label {
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    opacity: 0.8;
+  }
+
+  .company-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(42px, 10vw, 72px);
+    letter-spacing: 3px;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .company-name span {
+    color: var(--gold);
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    font-weight: 300;
+  }
+
+  .gold-divider {
+    width: 48px;
+    height: 2px;
+    background: var(--gold);
+    margin: 28px auto;
+  }
+
+  .intro-text {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #aaa;
+    max-width: 560px;
+    margin: 0 auto 48px;
+  }
+
+  /* Progress */
+  .progress-bar {
+    background: var(--border);
+    height: 2px;
+    border-radius: 2px;
+    margin-bottom: 48px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .progress-label {
+    text-align: right;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--gold-dim);
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+
+  /* Steps */
+  .step { display: none; animation: fadeUp 0.4s ease; }
+  .step.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-number {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .step-question {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(24px, 5vw, 36px);
+    letter-spacing: 1px;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .step-hint {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 32px;
+    font-style: italic;
+  }
+
+  /* Inputs */
+  textarea, input[type="text"], input[type="email"], select {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 300;
+    padding: 16px 20px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  textarea:focus, input:focus, select:focus {
+    border-color: var(--gold-dim);
+  }
+
+  textarea { resize: vertical; min-height: 120px; line-height: 1.7; }
+
+  select option { background: var(--dark); }
+
+  /* Choice cards */
+  .choices {
+    display: grid;
+    gap: 12px;
+  }
+
+  .choice {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .choice:hover { border-color: var(--gold-dim); }
+  .choice.selected { border-color: var(--gold); background: rgba(201,168,76,0.07); }
+
+  .choice-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .choice.selected .choice-dot {
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .choice.selected .choice-dot::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--black);
+    border-radius: 50%;
+  }
+
+  /* Multi select */
+  .choice.multi.selected { border-color: var(--gold); background: rgba(201,168,76,0.07); }
+
+  /* Scale */
+  .scale-row {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+  }
+
+  .scale-btn {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    padding: 16px 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .scale-btn:hover { border-color: var(--gold-dim); color: var(--text); }
+  .scale-btn.selected { border-color: var(--gold); background: rgba(201,168,76,0.07); color: var(--gold); }
+
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Nav buttons */
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 40px;
+    padding-bottom: 60px;
+  }
+
+  .btn-back {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 12px 24px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-back:hover { border-color: var(--muted); color: var(--text); }
+
+  .btn-next {
+    background: var(--gold);
+    border: none;
+    color: var(--black);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 3px;
+    padding: 14px 36px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-next:hover { background: var(--gold-light); }
+  .btn-next:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* Summary / Final */
+  .summary-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 28px;
+    margin-bottom: 16px;
+  }
+
+  .summary-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 6px;
+  }
+
+  .summary-value {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .retainer-box {
+    border: 1px solid var(--gold-dim);
+    border-radius: 6px;
+    padding: 28px;
+    margin: 32px 0;
+    background: rgba(201,168,76,0.04);
+  }
+
+  .retainer-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .retainer-item {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: #aaa;
+    line-height: 1.5;
+  }
+
+  .retainer-item::before {
+    content: '→';
+    color: var(--gold-dim);
+    flex-shrink: 0;
+  }
+
+  .terms-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 24px;
+    margin: 24px 0;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .terms-box h4 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    color: var(--gold-dim);
+    margin-bottom: 12px;
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin: 20px 0;
+    cursor: pointer;
+  }
+
+  .checkbox-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--gold);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .checkbox-label {
+    font-size: 13px;
+    color: #aaa;
+    line-height: 1.6;
+  }
+
+  .btn-submit {
+    width: 100%;
+    background: var(--gold);
+    border: none;
+    color: var(--black);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 4px;
+    padding: 18px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+
+  .btn-submit:hover { background: var(--gold-light); }
+  .btn-submit:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .btn-download {
+    width: 100%;
+    background: none;
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 3px;
+    padding: 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 12px;
+  }
+
+  .btn-download:hover { border-color: var(--gold); background: rgba(201,168,76,0.05); }
+
+  /* Thank you */
+  .thankyou {
+    text-align: center;
+    padding: 80px 0;
+  }
+
+  .thankyou-icon {
+    font-size: 48px;
+    margin-bottom: 24px;
+  }
+
+  .thankyou h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .thankyou p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+
+  footer {
+    text-align: center;
+    padding: 32px 0;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="logo-bar">
+      <div class="logo-line"></div>
+      <div class="logo-text">Tech Smart Inc.</div>
+      <div class="logo-line"></div>
+    </div>
+
+    <div id="hero" class="step active">
+      <div class="hero-label">AI Integration Assessment</div>
+      <div class="company-name">YOUR<span>QUEST</span></div>
+      <div class="subtitle">Powered by Tech Smart Inc. · techsmartinc.com</div>
+      <div class="gold-divider"></div>
+      <p class="intro-text">
+        Before we build anything, we need to understand your business. This assessment takes about 5 minutes and helps us design an AI deployment that solves a real problem — not a theoretical one.
+      </p>
+      <button class="btn-next" onclick="startAssessment()">BEGIN ASSESSMENT</button>
+    </div>
+  </header>
+
+  <!-- Progress -->
+  <div id="progress-container" style="display:none;">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">Step 1 of 7</div>
+  </div>
+
+  <!-- Step 1: Company Info -->
+  <div class="step" id="step-1">
+    <div class="step-number">Step 01 — Company Info</div>
+    <div class="step-question">Tell us about your company.</div>
+    <div class="step-hint">Basic details so we can personalize your assessment.</div>
+    <div style="display:grid; gap:14px;">
+      <input type="text" id="q1_name" placeholder="Your full name" />
+      <input type="text" id="q1_company" placeholder="Company name" />
+      <input type="email" id="q1_email" placeholder="Your email address" />
+      <input type="text" id="q1_industry" placeholder="Industry (e.g. logistics, healthcare, real estate...)" />
+    </div>
+    <div class="nav-row">
+      <div></div>
+      <button class="btn-next" onclick="nextStep(1)">NEXT</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Painful Loop -->
+  <div class="step" id="step-2">
+    <div class="step-number">Step 02 — The Problem</div>
+    <div class="step-question">What workflow is bleeding money right now?</div>
+    <div class="step-hint">Be specific. The more detail, the better we can help.</div>
+    <textarea id="q2" placeholder="Example: We miss 4–6 inbound leads per month because no one checks the form submissions after hours..."></textarea>
+    <div class="nav-row">
+      <button class="btn-back" onclick="prevStep(2)">BACK</button>
+      <button class="btn-next" onclick="nextStep(2)">NEXT</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Volume/Impact -->
+  <div class="step" id="step-3">
+    <div class="step-number">Step 03 — Business Impact</div>
+    <div class="step-question">What's the dollar impact of this problem per month?</div>
+    <div class="step-hint">Estimate is fine. We use this to calculate your return on investment.</div>
+    <div class="choices" id="q3_choices">
+      <div class="choice" onclick="selectChoice('q3', this, 'Under $1,000/mo')"><div class="choice-dot"></div>Under $1,000/mo</div>
+      <div class="choice" onclick="selectChoice('q3', this, '$1,000 – $5,000/mo')"><div class="choice-dot"></div>$1,000 – $5,000/mo</div>
+      <div class="choice" onclick="selectChoice('q3', this, '$5,000 – $15,000/mo')"><div class="choice-dot"></div>$5,000 – $15,000/mo</div>
+      <div class="choice" onclick="selectChoice('q3', this, 'Over $15,000/mo')"><div class="choice-dot"></div>Over $15,000/mo</div>
+      <div class="choice" onclick="selectChoice('q3', this, 'Not sure yet')"><div class="choice-dot"></div>Not sure yet</div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="prevStep(3)">BACK</button>
+      <button class="btn-next" onclick="nextStep(3)">NEXT</button>
+    </div>
+  </div>
+
+  <!-- Step 4: Approver -->
+  <div class="step" id="step-4">
+    <div class="step-number">Step 04 — Approval & Control</div>
+    <div class="step-question">Who approves outbound actions before they're sent?</div>
+    <div class="step-hint">Every system we build requires a human approval gate. Who is the single decision-maker?</div>
+    <div style="display:grid; gap:14px;">
+      <input type="text" id="q4_approver" placeholder="Name and role (e.g. Jane Smith, Operations Manager)" />
+    </div>
+    <div style="margin-top:24px;">
+      <div class="step-hint" style="margin-bottom:12px;">How comfortable is this person with technology?</div>
+      <div class="scale-row" id="q4_scale">
+        <button class="scale-btn" onclick="selectScale('q4', this, '1')">1</button>
+        <button class="scale-btn" onclick="selectScale('q4', this, '2')">2</button>
+        <button class="scale-btn" onclick="selectScale('q4', this, '3')">3</button>
+        <button class="scale-btn" onclick="selectScale('q4', this, '4')">4</button>
+        <button class="scale-btn" onclick="selectScale('q4', this, '5')">5</button>
+      </div>
+      <div class="scale-labels"><span>Not comfortable</span><span>Very comfortable</span></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="prevStep(4)">BACK</button>
+      <button class="btn-next" onclick="nextStep(4)">NEXT</button>
+    </div>
+  </div>
+
+  <!-- Step 5: Data & Boundaries -->
+  <div class="step" id="step-5">
+    <div class="step-number">Step 05 — Data Boundaries</div>
+    <div class="step-question">What data is completely off-limits?</div>
+    <div class="step-hint">Any data the AI should never touch — financial records, patient data, legal files, etc.</div>
+    <textarea id="q5" placeholder="Example: Customer payment info, employee HR files, anything under NDA..."></textarea>
+    <div class="nav-row">
+      <button class="btn-back" onclick="prevStep(5)">BACK</button>
+      <button class="btn-next" onclick="nextStep(5)">NEXT</button>
+    </div>
+  </div>
+
+  <!-- Step 6: Timeline & Team -->
+  <div class="step" id="step-6">
+    <div class="step-number">Step 06 — Timeline & Team</div>
+    <div class="step-question">When do you need this running?</div>
+    <div class="choices" id="q6_choices" style="margin-bottom:24px;">
+      <div class="choice" onclick="selectChoice('q6', this, 'Within 2 weeks')"><div class="choice-dot"></div>Within 2 weeks</div>
+      <div class="choice" onclick="selectChoice('q6', this, 'Within 30 days')"><div class="choice-dot"></div>Within 30 days</div>
+      <div class="choice" onclick="selectChoice('q6', this, '1–3 months')"><div class="choice-dot"></div>1–3 months</div>
+      <div class="choice" onclick="selectChoice('q6', this, 'Just exploring for now')"><div class="choice-dot"></div>Just exploring for now</div>
+    </div>
+    <div class="step-hint">How many people on your team will interact with this system?</div>
+    <input type="text" id="q6_team" placeholder="e.g. Just me, or 3 people in the sales team..." style="margin-top:8px;" />
+    <div class="nav-row">
+      <button class="btn-back" onclick="prevStep(6)">BACK</button>
+      <button class="btn-next" onclick="nextStep(6)">NEXT</button>
+    </div>
+  </div>
+
+  <!-- Step 7: Review & Terms -->
+  <div class="step" id="step-7">
+    <div class="step-number">Step 07 — Review & Submit</div>
+    <div class="step-question">Review your assessment.</div>
+    <div class="step-hint">Confirm your answers before submission.</div>
+
+    <div id="summary-container"></div>
+
+    <div class="retainer-box">
+      <div class="retainer-title">What Happens Next</div>
+      <div class="retainer-item">Eric Armstrong reviews your assessment within 24 hours</div>
+      <div class="retainer-item">A 30-minute discovery call is scheduled — no commitment required</div>
+      <div class="retainer-item">If there's a fit, you receive a scoped proposal with a fixed setup fee and monthly retainer</div>
+      <div class="retainer-item">Typical engagement: $1,500–$4,500 setup · $1,500–$2,500/month retainer</div>
+      <div class="retainer-item">Nothing gets deployed until you personally approve it</div>
+    </div>
+
+    <div class="terms-box">
+      <h4>Engagement Terms (Preview)</h4>
+      This assessment does not constitute a binding agreement. All deployments begin with a signed scope-of-work document. Retainer engagements operate on a 6-month minimum with 30-day written notice for cancellation. Scope expansions beyond the agreed workflow are billed separately. Tech Smart Inc. retains rights to credentials and hosting configuration for the duration of the engagement. Full contract terms will be provided prior to any work beginning.
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="terms_check" onchange="toggleSubmit()" />
+      <span class="checkbox-label">I have reviewed my answers and understand that submitting this assessment begins the discovery process with Tech Smart Inc. I agree to be contacted at the email I provided.</span>
+    </label>
+
+    <button class="btn-submit" id="submitBtn" disabled onclick="submitForm()">SUBMIT ASSESSMENT</button>
+    <button class="btn-download" onclick="downloadSummary()">DOWNLOAD MY SUMMARY (PDF)</button>
+
+    <div class="nav-row" style="padding-bottom:0;">
+      <button class="btn-back" onclick="prevStep(7)">BACK</button>
+      <div></div>
+    </div>
+  </div>
+
+  <!-- Thank You -->
+  <div class="step" id="step-thanks">
+    <div class="thankyou">
+      <div class="thankyou-icon">✦</div>
+      <h2>Assessment Received</h2>
+      <p>Eric Armstrong will review your submission and reach out within 24 hours to schedule your discovery call.<br><br>Tech Smart Inc. · 662-901-9824 · techsmartinc.com</p>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="container">Tech Smart Inc. · AI Integration Services · techsmartinc.com</div>
+</footer>
+
+<script>
+  const answers = {};
+  let currentStep = 0;
+  const totalSteps = 7;
+
+  function startAssessment() {
+    document.getElementById('hero').classList.remove('active');
+    document.getElementById('progress-container').style.display = 'block';
+    showStep(1);
+  }
+
+  function showStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    const el = document.getElementById('step-' + n);
+    if (el) { el.classList.add('active'); currentStep = n; updateProgress(); }
+  }
+
+  function updateProgress() {
+    const pct = ((currentStep - 1) / totalSteps) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = 'Step ' + currentStep + ' of ' + totalSteps;
+  }
+
+  function nextStep(from) {
+    collectStep(from);
+    if (from === 7) return;
+    if (from === totalSteps - 1) { buildSummary(); showStep(7); }
+    else { showStep(from + 1); }
+  }
+
+  function prevStep(from) { showStep(from - 1); }
+
+  function collectStep(n) {
+    if (n === 1) {
+      answers.name = document.getElementById('q1_name').value;
+      answers.company = document.getElementById('q1_company').value;
+      answers.email = document.getElementById('q1_email').value;
+      answers.industry = document.getElementById('q1_industry').value;
+      // Update company name display
+      if (answers.company) {
+        document.querySelectorAll('.company-name').forEach(el => {
+          el.innerHTML = answers.company.toUpperCase().split(' ').slice(0,1)[0] + '<span>QUEST</span>';
+        });
+      }
+    }
+    if (n === 2) answers.problem = document.getElementById('q2').value;
+    if (n === 4) answers.approver = document.getElementById('q4_approver').value;
+    if (n === 5) answers.dataBoundaries = document.getElementById('q5').value;
+    if (n === 6) answers.teamSize = document.getElementById('q6_team').value;
+  }
+
+  function selectChoice(key, el, value) {
+    const parent = el.parentElement;
+    parent.querySelectorAll('.choice').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    answers[key] = value;
+  }
+
+  function selectScale(key, el, value) {
+    el.parentElement.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    answers[key + '_scale'] = value;
+  }
+
+  function toggleSubmit() {
+    document.getElementById('submitBtn').disabled = !document.getElementById('terms_check').checked;
+  }
+
+  function buildSummary() {
+    collectStep(6);
+    const rows = [
+      ['Contact', answers.name + ' · ' + answers.email],
+      ['Company', answers.company],
+      ['Industry', answers.industry],
+      ['Problem / Workflow', answers.problem],
+      ['Monthly Impact', answers.q3 || '—'],
+      ['Approver', answers.approver],
+      ['Tech Comfort', answers.q4_scale ? answers.q4_scale + ' / 5' : '—'],
+      ['Data Off-Limits', answers.dataBoundaries],
+      ['Timeline', answers.q6 || '—'],
+      ['Team Size', answers.teamSize],
+    ];
+    const html = rows.map(([label, val]) => `
+      <div class="summary-card">
+        <div class="summary-label">${label}</div>
+        <div class="summary-value">${val || '—'}</div>
+      </div>`).join('');
+    document.getElementById('summary-container').innerHTML = html;
+  }
+
+  function submitForm() {
+    // Build mailto
+    const body = encodeURIComponent(
+      `AI Integration Assessment Submission\n\n` +
+      `Name: ${answers.name}\nCompany: ${answers.company}\nEmail: ${answers.email}\nIndustry: ${answers.industry}\n\n` +
+      `Problem: ${answers.problem}\nMonthly Impact: ${answers.q3}\n\n` +
+      `Approver: ${answers.approver}\nTech Comfort: ${answers.q4_scale}/5\n\n` +
+      `Data Off-Limits: ${answers.dataBoundaries}\n\n` +
+      `Timeline: ${answers.q6}\nTeam Size: ${answers.teamSize}`
+    );
+    window.location.href = `mailto:ericarmstrong@techsmart1.com?subject=AI Assessment — ${answers.company}&body=${body}`;
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step-thanks').classList.add('active');
+    document.getElementById('progress-container').style.display = 'none';
+  }
+
+  function downloadSummary() {
+    collectStep(6);
+    const content = `TECH SMART INC. — AI INTEGRATION ASSESSMENT
+============================================
+Submitted by: ${answers.name}
+Company: ${answers.company}
+Email: ${answers.email}
+Industry: ${answers.industry}
+
+PROBLEM / WORKFLOW
+${answers.problem}
+
+MONTHLY IMPACT: ${answers.q3 || '—'}
+
+APPROVER: ${answers.approver}
+TECH COMFORT: ${answers.q4_scale || '—'} / 5
+
+DATA OFF-LIMITS
+${answers.dataBoundaries}
+
+TIMELINE: ${answers.q6 || '—'}
+TEAM SIZE: ${answers.teamSize}
+
+============================================
+Tech Smart Inc. · 662-901-9824 · techsmartinc.com
+    `;
+    const blob = new Blob([content], {type: 'text/plain'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (answers.company || 'TechSmart') + '_Assessment.txt';
+    a.click();
+  }
+</script>
+</body>
+</html>
